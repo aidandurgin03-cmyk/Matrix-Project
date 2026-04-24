@@ -9,10 +9,12 @@ public class Matrix{
         this.col = 0;
         this.matrix = new double[0][0];
     }
+
     public Matrix(int row, int col){
         this.row = row;
         this.col = col;
         this.matrix = new double[row][col];
+
         for (int i = 0; i < this.row; i++){
             for (int j = 0; j < this.col; j++){
                 this.matrix[i][j] = Double.NaN;
@@ -35,10 +37,12 @@ public class Matrix{
             if (i >= vals.length){
                 break;
             }
+
             for (int j=0; j<this.col; j++){
                 if (j >= vals[i].length){
                     break;
                 }
+
                 double newValue = vals[i][j];
                 this.matrix[i][j] = newValue;
             }
@@ -47,6 +51,7 @@ public class Matrix{
 
     public void setMatrix(double[] vals){
         int count = 0;
+        
         for (int i=0; i<this.row; i++){
             for (int j=0; j<this.col; j++){
                 double newValue = vals[count];
@@ -69,6 +74,7 @@ public class Matrix{
                 this.matrix[i][j] = newValue;
             }
         }
+
         scanner.close();
     }
 
@@ -90,34 +96,42 @@ public class Matrix{
         }
     }
 
-
-
     public Matrix rowEchelonForm(){
         int low = 0;
         int high;
         int swaps = 0;
         Matrix mat = new Matrix(this.row, this.col);
         mat.setMatrix(this.matrix);
+
         if (this.row < this.col){
             high = this.row;
         }
+
         else {
             high = this.col;
         }
+
         for (int i = 0; i < high; i++){
-            for (int j = low; j < this.row-1; j++){
+            for (int j = i; j < this.row-1; j++){
                 int toSwap = 1;
                 while (mat.matrix[j][i] == 0 && j + toSwap < mat.row){
-                    double temp[] = mat.matrix[j];
-                    mat.matrix[j] = mat.matrix[j+toSwap];
-                    mat.matrix[j+toSwap] = temp;
-                    swaps++;
-                    toSwap++;
+                    if (mat.matrix[j+toSwap][i] != 0){
+                        double temp[] = mat.matrix[j];
+                        mat.matrix[j] = mat.matrix[j+toSwap];
+                        mat.matrix[j+toSwap] = temp;
+                        swaps++;
+                    }
+
+                    else{
+                        toSwap++;
+                    }
+                    
                 }
             }
 
             low++;
         }
+
         for (int i = 0; i < mat.row; i++){
             for (int j = i+1; j < mat.row; j++){
                 double multiplier = 0;
@@ -134,8 +148,8 @@ public class Matrix{
                 }
             }
         }
-        return mat;
-        
+
+        return mat; 
     }
 
     public double dotProduct(Matrix mat1){
@@ -146,12 +160,15 @@ public class Matrix{
         else if (this.row == 1 && mat1.col == 1 && this.col == mat1.row){
             return this.multiply(mat1).matrix[0][0];
         }
+
         else if (this.col == 1 && mat1.row == 1 && this.row == mat1.col){
             return mat1.multiply(this).matrix[0][0];
         }
+
         else if (this.col == 1 && mat1.col == 1 && this.row == mat1.row){
             return this.transpose().multiply(mat1).matrix[0][0];
         }
+
         else{
             throw new IllegalArgumentException("Cannot Return Dot Product Of Non-Similar Or Non-Vector Matrices");
         }
@@ -168,6 +185,7 @@ public class Matrix{
                     }
                 }
             }
+
             return newMat;
         }
 
