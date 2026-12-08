@@ -3,7 +3,55 @@ public class Matrix{
     int row;
     int col;
     double[][] matrix;
-    
+    private static final Scanner scanner = new Scanner(System.in);
+
+    private boolean isZero(int i, int j){
+        double bound = 1e-10;
+
+        return (bound > this.matrix[i][j] && (-1*bound) < this.matrix[i][j]);
+    }
+
+    private boolean isZeroCol(int j, int k){
+        for (int i = k; i < this.row; i++){
+            if (!this.isZero(i,j)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isZeroCol(int j){
+        return isZeroCol(j, 0);
+    }
+
+    private boolean sort(){
+        boolean swap = false;
+        for (int j = 0; j < this.col; j++){
+            int r = j;
+
+            for (int i = j; i < this.row; i++){
+                while (r < this.col-1 && this.isZeroCol(r,i)){
+                    r++;
+                }
+
+                if (this.isZero(j,r)){
+                    if (!this.isZero(i, r)) {
+                        double[] tempRow = this.matrix[i];
+                        this.matrix[i] = this.matrix[j];
+                        this.matrix[j] = tempRow;
+                        swap = true;
+                        break;
+                    }
+                }
+
+                else{
+                    break;
+                }
+            }
+        }
+        return swap;
+    }
+
     public Matrix(){
         this.row = 0;
         this.col = 0;
@@ -23,8 +71,27 @@ public class Matrix{
     }
 
     public void setRow(int newRow){
-        this.row = newRow;
-        this.matrix = new double[this.row][this.col];
+
+        if (newRow < 1){
+            throw new IllegalArgumentException("Row Size Can't Be Negative");
+        }
+
+        if (this.col == 0 || this.row == 0){
+            this.row = newRow;
+            this.matrix = new double[this.row][this.col];
+            return;
+        }
+
+        if (Double.isNaN(this.matrix[0][0])){
+            this.row = newRow;
+            this.matrix = new double[this.row][this.col];
+        }
+
+        else{
+            throw new IllegalStateException("Can't Change Row Size of Existing Matrix");
+        }
+        
+        
     }
 
     public void setCol(int newCol){
@@ -50,6 +117,7 @@ public class Matrix{
     }
 
     public void setMatrix(double[] vals){
+
         int count = 0;
         
         for (int i=0; i<this.row; i++){
@@ -64,18 +132,21 @@ public class Matrix{
         }
     }
 
-    public void setMatrix(){
-        Scanner scanner = new Scanner(System.in);
+    public void setMatrix(Scanner scanner){
 
         for (int i=0; i<this.row; i++){
             for (int j=0; j<this.col; j++){
-                System.out.print("Enter value for space ("+ (i+1) +", " + (j+1) +"): ");
-                double newValue = scanner.nextDouble();
-                this.matrix[i][j] = newValue;
+                try {
+                    System.out.print("Enter value for space ("+ (i+1) +", " + (j+1) +"): ");
+                    double newValue = Matrix.scanner.nextDouble();
+                    this.matrix[i][j] = newValue;
+                }
+                catch (Exception e){
+                    System.out.println("Invalid Entry. Try Again.");
+                    j--;
+                }
             }
         }
-
-        scanner.close();
     }
 
     public Matrix add(Matrix mat2){
@@ -97,55 +168,32 @@ public class Matrix{
     }
 
     public Matrix rowEchelonForm(){
-        int low = 0;
-        int high;
-        int swaps = 0;
         Matrix mat = new Matrix(this.row, this.col);
         mat.setMatrix(this.matrix);
 
-        if (this.row < this.col){
-            high = this.row;
-        }
+        mat.sort();
+        
+        for (int i = 0; i < this.row; i++){
+            mat.sort();
+            for (int r = i+1; r < this.row; r++){
+                double mult = 0;
+                
+                int pivotCol = i;
 
-        else {
-            high = this.col;
-        }
-
-        for (int i = 0; i < high; i++){
-            for (int j = i; j < this.row-1; j++){
-                int toSwap = 1;
-                while (mat.matrix[j][i] == 0 && j + toSwap < mat.row){
-                    if (mat.matrix[j+toSwap][i] != 0){
-                        double temp[] = mat.matrix[j];
-                        mat.matrix[j] = mat.matrix[j+toSwap];
-                        mat.matrix[j+toSwap] = temp;
-                        swaps++;
-                    }
-
-                    else{
-                        toSwap++;
-                    }
-                    
+                while (pivotCol < (mat.col-1) && mat.isZeroCol(pivotCol,i)){
+                    pivotCol++;
                 }
-            }
 
-            low++;
-        }
+                if (i < mat.col && !mat.isZero(i, pivotCol) && !mat.isZero(r, pivotCol)){
+                    mult = mat.matrix[r][pivotCol]/mat.matrix[i][pivotCol];
+                }
+                
+                for (int j = 0; j < this.col; j++){
+                    mat.matrix[r][j] = mat.matrix[r][j]-(mat.matrix[i][j]*mult);
+                }
 
-        for (int i = 0; i < mat.row; i++){
-            for (int j = i+1; j < mat.row; j++){
-                double multiplier = 0;
-                for (int k = 0; k < mat.col; k++){
-                    if (mat.matrix[i][k] != 0 && mat.matrix[j][k] != 0){
-                        multiplier = -mat.matrix[j][k]/mat.matrix[i][k];
-                        break;
-                    }
-                }
-                for (int k = 0; k < mat.col; k++){
-                    if (multiplier != 0){
-                        mat.matrix[j][k] = mat.matrix[i][k]*multiplier + mat.matrix[j][k];
-                    }
-                }
+                
+                
             }
         }
 
